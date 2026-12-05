@@ -12,7 +12,7 @@
     "seed": "npm run seed --prefix server",
     "test": "npm test --prefix server",
     "build": "npm run build --prefix client",
-    "vercel-build": "npm install --prefix client && npm run build --prefix client"
+    "vercel-build": "cd client && npm install --no-audit --no-fund && npm run build"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
