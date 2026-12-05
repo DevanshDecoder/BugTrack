@@ -44,11 +44,6 @@ export const AuthProvider = ({ children }) => {
     return persistSession(res.data.data);
   };
 
-  const demoLogin = async (role) => {
-    const res = await api.post('/auth/demo-login', { role });
-    return persistSession(res.data.data);
-  };
-
   const register = async (name, email, password, role = 'Developer') => {
     const res = await api.post('/auth/register', { name, email, password, role });
     return persistSession(res.data.data);
@@ -68,7 +63,6 @@ export const AuthProvider = ({ children }) => {
         token,
         loading,
         login,
-        demoLogin,
         register,
         logout,
         isAuthenticated: !!token,

@@ -104,8 +104,6 @@ The database seed script (`npm run seed`) preloads three role-ready test account
 | **Developer** | `dev@bugtrack.io` | `password123` | Core engineering role for assigning and resolving tickets |
 | **Reporter** | `reporter@bugtrack.io` | `password123` | QA / Product role for logging issues and discussions |
 
-*(You can also click the quick-login pills on the login screen to fill credentials instantly!)*
-
 ---
 
 ## 📡 REST API Reference

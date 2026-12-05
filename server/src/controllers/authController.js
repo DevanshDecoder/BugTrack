@@ -1,35 +1,5 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
-import Project from '../models/Project.js';
-
-const DEMO_PASSWORD = 'password123';
-
-export const DEMO_ACCOUNTS = {
-  Admin: {
-    name: 'Alex Rivera',
-    email: 'admin@bugtrack.io',
-    role: 'Admin',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-  },
-  Developer: {
-    name: 'Devon Vance',
-    email: 'dev@bugtrack.io',
-    role: 'Developer',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-  },
-  Tester: {
-    name: 'Taylor Reed (QA)',
-    email: 'tester@bugtrack.io',
-    role: 'Tester',
-    avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80',
-  },
-  Reporter: {
-    name: 'Sarah Chen',
-    email: 'reporter@bugtrack.io',
-    role: 'Reporter',
-    avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80',
-  },
-};
 
 // Helper to generate JWT
 export const generateToken = (id) => {
@@ -50,64 +20,6 @@ const buildAuthPayload = (user) => ({
   avatar: user.avatar,
   token: generateToken(user._id),
 });
-
-const findDemoAccount = ({ role, email }) => {
-  if (role) {
-    const matchedKey = Object.keys(DEMO_ACCOUNTS).find(
-      (k) => k.toLowerCase() === String(role).trim().toLowerCase()
-    );
-    if (matchedKey) return DEMO_ACCOUNTS[matchedKey];
-  }
-  if (email) {
-    const normalized = String(email).trim().toLowerCase();
-    return Object.values(DEMO_ACCOUNTS).find((acc) => acc.email === normalized) || null;
-  }
-  return null;
-};
-
-/**
- * Ensures a demo user exists in the database and belongs to a starter workspace
- * so Quick Demo Login works immediately even on an unseeded database.
- */
-const ensureDemoAccountAndProject = async (account) => {
-  let user = await User.findOne({ email: account.email }).select('+password');
-  if (!user) {
-    user = await User.create({
-      name: account.name,
-      email: account.email,
-      password: DEMO_PASSWORD,
-      role: account.role,
-      avatar: account.avatar,
-    });
-  }
-
-  let starterProject = await Project.findOne({ key: 'BUG' });
-  if (!starterProject) {
-    starterProject = await Project.findOne({});
-  }
-
-  if (!starterProject) {
-    await Project.create({
-      name: 'BugTracker Core Platform',
-      key: 'BUG',
-      description: 'Central issue and sprint board for the BugTracker enterprise SaaS platform.',
-      owner: user._id,
-      members: [{ user: user._id, role: account.role }],
-      issueCounter: 0,
-    });
-  } else {
-    const userIdStr = user._id.toString();
-    const isAlreadyMember = Array.isArray(starterProject.members) && starterProject.members.some(
-      (m) => (m.user?._id || m.user)?.toString() === userIdStr
-    );
-    if (!isAlreadyMember) {
-      starterProject.members.push({ user: user._id, role: account.role });
-      await starterProject.save();
-    }
-  }
-
-  return user;
-};
 
 // @desc    Register a new user
 // @route   POST /api/auth/register
@@ -161,20 +73,7 @@ export const loginUser = async (req, res, next) => {
       });
     }
 
-    const normalizedEmail = email.toLowerCase();
-    let user = await User.findOne({ email: normalizedEmail }).select('+password');
-
-    // If signing in with a built-in demo account on a fresh DB, provision it automatically
-    if (!user && password === DEMO_PASSWORD) {
-      const demoAccount = findDemoAccount({ email: normalizedEmail });
-      if (demoAccount) {
-        user = await ensureDemoAccountAndProject(demoAccount);
-        return res.json({
-          success: true,
-          data: buildAuthPayload(user),
-        });
-      }
-    }
+    const user = await User.findOne({ email: email.toLowerCase() }).select('+password');
 
     if (!user || !(await user.matchPassword(password))) {
       return res.status(401).json({
@@ -182,32 +81,6 @@ export const loginUser = async (req, res, next) => {
         message: 'Invalid email or password',
       });
     }
-
-    res.json({
-      success: true,
-      data: buildAuthPayload(user),
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
-// @desc    1-Click Demo Login for Quick Test Accounts
-// @route   POST /api/auth/demo-login
-// @access  Public
-export const demoLogin = async (req, res, next) => {
-  try {
-    const { role, email } = req.body || {};
-    const account = findDemoAccount({ role, email });
-
-    if (!account) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid quick demo account. Choose Admin, Developer, Tester, or Reporter.',
-      });
-    }
-
-    const user = await ensureDemoAccountAndProject(account);
 
     res.json({
       success: true,
