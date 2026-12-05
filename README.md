@@ -57,7 +57,24 @@ A modern, production-ready MERN-stack issue tracking and sprint management platf
 
 ---
 
-## 🚀 Deployment Guide (Vercel + Render + MongoDB Atlas)
+## 🚀 Deployment Guide
+
+### Option A: All-in-One Deployment on Vercel (Recommended — Frontend + Backend)
+1. In **MongoDB Atlas** -> **Network Access**, allow `0.0.0.0/0` so Vercel serverless functions can connect.
+2. In your **Vercel** project -> **Settings -> General**:
+   - Set **Root Directory** to empty / `.` (repository root).
+   - **Build Command** (`npm run vercel-build`) and **Output Directory** (`client/dist`) are automatically read from root `vercel.json`.
+3. In **Vercel** -> **Settings -> Environment Variables**, add:
+   - `MONGODB_URI`: your MongoDB Atlas connection string
+   - `JWT_SECRET`: your secret key (e.g. `your_production_secret_key_12345`)
+   - `JWT_EXPIRES_IN`: `7d`
+   - `NODE_ENV`: `production`
+   - *(Leave `VITE_API_URL` unset so the frontend uses `/api` on the same Vercel domain.)*
+4. Redeploy on Vercel! Both the React frontend and `/api/*` Express routes (`api/index.js`) run on the same domain.
+
+---
+
+### Option B: Split Deployment (Vercel Frontend + Render Backend + MongoDB Atlas)
 
 ### 1. Database (MongoDB Atlas)
 1. In your MongoDB Atlas cluster, go to **Network Access** and ensure your IP is allowed (or `0.0.0.0/0` to allow cloud deployments like Render).
