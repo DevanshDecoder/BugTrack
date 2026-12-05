@@ -25,7 +25,7 @@ app.get('/api/health', (req, res) => {
     status: dbState === 1 ? 'ok' : 'degraded',
     database: dbStates[dbState] || 'unknown',
     databaseName: mongoose.connection.name || null,
-    service: 'BugTrack API',
+    service: 'BugTracker API',
     timestamp: new Date().toISOString(),
   });
 });

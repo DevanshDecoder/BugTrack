@@ -1,4 +1,4 @@
-# 🐛 BugTrack — Issue Tracking Platform
+# 🐛 BugTracker — Issue Tracking Platform
 
 A modern, production-ready MERN-stack issue tracking and sprint management platform engineered for agile development teams.
 

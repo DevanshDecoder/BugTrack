@@ -1,7 +1,7 @@
 {
-  "name": "bugtrack",
+  "name": "bugtracker",
   "version": "1.0.0",
-  "description": "BugTrack — Issue Tracking Platform",
+  "description": "BugTracker — Issue Tracking Platform",
   "private": true,
   "scripts": {
     "start": "concurrently -n \"SERVER,CLIENT\" -c \"blue,green\" \"npm start --prefix server\" \"npm run dev --prefix client\"",

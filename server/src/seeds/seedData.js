@@ -59,9 +59,9 @@ const seed = async () => {
 
     // 2. Create Project
     const project = await Project.create({
-      name: 'BugTrack Core Platform',
+      name: 'BugTracker Core Platform',
       key: 'BUG',
-      description: 'Central issue and sprint board for the BugTrack enterprise SaaS platform.',
+      description: 'Central issue and sprint board for the BugTracker enterprise SaaS platform.',
       owner: adminUser._id,
       members: [
         { user: adminUser._id, role: 'Admin' },
@@ -259,7 +259,7 @@ const seed = async () => {
     console.log('Created sample activity audit history.');
 
     console.log('\n===========================================');
-    console.log('✅ BUGTRACK DATABASE SEEDING COMPLETE!');
+    console.log('✅ BUGTRACKER DATABASE SEEDING COMPLETE!');
     console.log('===========================================');
     console.log('Demo Logins:');
     console.log('  Admin:     admin@bugtrack.io    / password123');

@@ -24,7 +24,7 @@ export const getAuthErrorMessage = (err, fallbackMessage) => {
   }
 
   if (err.code === 'ERR_NETWORK' || !err.response) {
-    return 'Cannot connect to the BugTrack backend server. Please verify the API server is running and VITE_API_URL is configured.';
+    return 'Cannot connect to the BugTracker backend server. Please verify the API server is running and VITE_API_URL is configured.';
   }
 
   return err.message || fallbackMessage;

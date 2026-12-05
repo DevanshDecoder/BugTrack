@@ -81,7 +81,7 @@ export const LoginPage = () => {
             <Bug className="w-6 h-6" />
           </div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-            Sign in to Bug<span className="text-indigo-600">Track</span>
+            Sign in to Bug<span className="text-indigo-600">Tracker</span>
           </h1>
           <p className="text-xs text-slate-500 mt-1">
             Enterprise Issue Tracking & Sprint Board Platform

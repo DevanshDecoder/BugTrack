@@ -38,7 +38,7 @@ export const Navbar = ({ onOpenNewIssue, onOpenNewProject }) => {
                 <Bug className="w-5 h-5" />
               </div>
               <span className="text-lg font-extrabold tracking-tight text-slate-900 hidden sm:inline-block">
-                Bug<span className="text-indigo-600">Track</span>
+                Bug<span className="text-indigo-600">Tracker</span>
               </span>
             </div>
 

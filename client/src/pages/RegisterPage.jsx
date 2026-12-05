@@ -50,7 +50,7 @@ export const RegisterPage = () => {
             Create an Account
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Join BugTrack to manage sprints, issues, and projects
+            Join BugTracker to manage sprints, issues, and projects
           </p>
         </div>
 

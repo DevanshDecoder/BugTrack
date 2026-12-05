@@ -4,7 +4,7 @@ import mongoose from 'mongoose';
 import app from '../src/app.js';
 import connectDB from '../src/config/db.js';
 
-describe('BugTrack API Core Suite', () => {
+describe('BugTracker API Core Suite', () => {
   beforeAll(async () => {
     await connectDB();
   });
@@ -17,7 +17,7 @@ describe('BugTrack API Core Suite', () => {
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);
     expect(res.body.status).toBe('ok');
-    expect(res.body.service).toBe('BugTrack API');
+    expect(res.body.service).toBe('BugTracker API');
   });
 
   it('POST /api/auth/register should reject missing fields', async () => {

@@ -88,9 +88,9 @@ const ensureDemoAccountAndProject = async (account) => {
 
   if (!starterProject) {
     await Project.create({
-      name: 'BugTrack Core Platform',
+      name: 'BugTracker Core Platform',
       key: 'BUG',
-      description: 'Central issue and sprint board for the BugTrack enterprise SaaS platform.',
+      description: 'Central issue and sprint board for the BugTracker enterprise SaaS platform.',
       owner: user._id,
       members: [{ user: user._id, role: account.role }],
       issueCounter: 0,

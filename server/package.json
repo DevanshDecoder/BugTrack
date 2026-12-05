@@ -1,7 +1,7 @@
 {
-  "name": "bugtrack-server",
+  "name": "bugtracker-server",
   "version": "1.0.0",
-  "description": "BugTrack REST API - Issue Tracking Platform",
+  "description": "BugTracker REST API - Issue Tracking Platform",
   "main": "src/server.js",
   "type": "module",
   "scripts": {

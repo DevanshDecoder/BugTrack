@@ -21,7 +21,7 @@ describe('Project Role RBAC Middleware Suite', () => {
 
   const mockProject = {
     _id: projectId,
-    name: 'BugTrack Core',
+    name: 'BugTracker Core',
     key: 'BUG',
     owner: adminId,
     members: [

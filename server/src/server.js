@@ -7,7 +7,7 @@ const PORT = process.env.PORT || 5000;
 const startServer = async () => {
   await connectDB();
   app.listen(PORT, () => {
-    console.log(`🚀 BugTrack Server running on http://localhost:${PORT} in ${process.env.NODE_ENV || 'development'} mode`);
+    console.log(`🚀 BugTracker Server running on http://localhost:${PORT} in ${process.env.NODE_ENV || 'development'} mode`);
   });
 };
 
