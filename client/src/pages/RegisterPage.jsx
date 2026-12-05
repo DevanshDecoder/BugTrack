@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { getAuthErrorMessage } from '../api/axios';
 import { Button } from '../components/common/Button';
 import { Bug, ArrowRight } from 'lucide-react';
 
@@ -32,14 +33,7 @@ export const RegisterPage = () => {
       await register(name, email, password, role);
       navigate('/');
     } catch (err) {
-      const serverMessage = err.response?.data?.message;
-      if (serverMessage) {
-        setError(serverMessage);
-      } else if (err.code === 'ERR_NETWORK' || !err.response) {
-        setError('Cannot connect to the BugTrack backend server. Please verify backend is running on port 5000.');
-      } else {
-        setError(err.message || 'Registration failed. Please check inputs and try again.');
-      }
+      setError(getAuthErrorMessage(err, 'Registration failed. Please check inputs and try again.'));
     } finally {
       setLoading(false);
     }

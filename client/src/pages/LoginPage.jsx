@@ -1,16 +1,41 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { getAuthErrorMessage } from '../api/axios';
 import { Button } from '../components/common/Button';
-import { Bug, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Bug, ArrowRight, ShieldCheck, Loader2 } from 'lucide-react';
+
+const QUICK_TEST_ROLES = [
+  {
+    role: 'Admin',
+    email: 'admin@bugtrack.io',
+    classes: 'bg-purple-50 text-purple-700 border-purple-200 hover:bg-purple-100',
+  },
+  {
+    role: 'Developer',
+    email: 'dev@bugtrack.io',
+    classes: 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100',
+  },
+  {
+    role: 'Tester',
+    email: 'tester@bugtrack.io',
+    classes: 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100',
+  },
+  {
+    role: 'Reporter',
+    email: 'reporter@bugtrack.io',
+    classes: 'bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100',
+  },
+];
 
 export const LoginPage = () => {
-  const { login } = useAuth();
+  const { login, demoLogin } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [demoLoadingRole, setDemoLoadingRole] = useState(null);
   const [error, setError] = useState('');
 
   const handleSubmit = async (e) => {
@@ -25,24 +50,26 @@ export const LoginPage = () => {
       await login(email, password);
       navigate('/');
     } catch (err) {
-      const serverMessage = err.response?.data?.message;
-      if (serverMessage) {
-        setError(serverMessage);
-      } else if (err.code === 'ERR_NETWORK' || !err.response) {
-        setError('Cannot connect to the BugTrack backend server. Please verify backend is running on port 5000.');
-      } else {
-        setError(err.message || 'Login failed. Please check your credentials.');
-      }
+      setError(getAuthErrorMessage(err, 'Login failed. Please check your credentials.'));
     } finally {
       setLoading(false);
     }
   };
 
-  // Quick fill demo credentials
-  const fillDemoAccount = (demoEmail) => {
+  // 1-click quick test login (fills credentials and signs in directly)
+  const handleQuickDemoLogin = async ({ role, email: demoEmail }) => {
     setEmail(demoEmail);
     setPassword('password123');
     setError('');
+    try {
+      setDemoLoadingRole(role);
+      await demoLogin(role);
+      navigate('/');
+    } catch (err) {
+      setError(getAuthErrorMessage(err, `Quick test login failed for ${role}.`));
+    } finally {
+      setDemoLoadingRole(null);
+    }
   };
 
   return (
@@ -111,37 +138,24 @@ export const LoginPage = () => {
         <div className="mt-6 pt-5 border-t border-slate-100">
           <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1">
             <ShieldCheck className="w-3.5 h-3.5 text-indigo-500" />
-            Quick Test Accounts (Click to Fill)
+            Quick Test Accounts (1-Click Sign In)
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <button
-              type="button"
-              onClick={() => fillDemoAccount('admin@bugtrack.io')}
-              className="px-2 py-1.5 text-[11px] font-semibold rounded-lg bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 transition truncate"
-            >
-              Admin
-            </button>
-            <button
-              type="button"
-              onClick={() => fillDemoAccount('dev@bugtrack.io')}
-              className="px-2 py-1.5 text-[11px] font-semibold rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition truncate"
-            >
-              Developer
-            </button>
-            <button
-              type="button"
-              onClick={() => fillDemoAccount('tester@bugtrack.io')}
-              className="px-2 py-1.5 text-[11px] font-semibold rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition truncate"
-            >
-              Tester
-            </button>
-            <button
-              type="button"
-              onClick={() => fillDemoAccount('reporter@bugtrack.io')}
-              className="px-2 py-1.5 text-[11px] font-semibold rounded-lg bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition truncate"
-            >
-              Reporter
-            </button>
+            {QUICK_TEST_ROLES.map((item) => {
+              const isRoleLoading = demoLoadingRole === item.role;
+              return (
+                <button
+                  key={item.role}
+                  type="button"
+                  disabled={loading || !!demoLoadingRole}
+                  onClick={() => handleQuickDemoLogin(item)}
+                  className={`px-2 py-1.5 text-[11px] font-semibold rounded-lg border transition truncate flex items-center justify-center gap-1 disabled:opacity-60 disabled:cursor-not-allowed ${item.classes}`}
+                >
+                  {isRoleLoading && <Loader2 className="w-3 h-3 animate-spin shrink-0" />}
+                  <span className="truncate">{item.role}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 

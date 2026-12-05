@@ -30,9 +30,8 @@ export const AuthProvider = ({ children }) => {
     initAuth();
   }, []);
 
-  const login = async (email, password) => {
-    const res = await api.post('/auth/login', { email, password });
-    const { token: receivedToken, ...userData } = res.data.data;
+  const persistSession = (payload) => {
+    const { token: receivedToken, ...userData } = payload;
     setToken(receivedToken);
     setUser(userData);
     localStorage.setItem('bugtrack_token', receivedToken);
@@ -40,14 +39,19 @@ export const AuthProvider = ({ children }) => {
     return userData;
   };
 
+  const login = async (email, password) => {
+    const res = await api.post('/auth/login', { email, password });
+    return persistSession(res.data.data);
+  };
+
+  const demoLogin = async (role) => {
+    const res = await api.post('/auth/demo-login', { role });
+    return persistSession(res.data.data);
+  };
+
   const register = async (name, email, password, role = 'Developer') => {
     const res = await api.post('/auth/register', { name, email, password, role });
-    const { token: receivedToken, ...userData } = res.data.data;
-    setToken(receivedToken);
-    setUser(userData);
-    localStorage.setItem('bugtrack_token', receivedToken);
-    localStorage.setItem('bugtrack_user', JSON.stringify(userData));
-    return userData;
+    return persistSession(res.data.data);
   };
 
   const logout = () => {
@@ -64,6 +68,7 @@ export const AuthProvider = ({ children }) => {
         token,
         loading,
         login,
+        demoLogin,
         register,
         logout,
         isAuthenticated: !!token,
